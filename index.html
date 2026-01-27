@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoopa-Connect</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <img src="logo-mark.png" class="logo" alt="Hoopa Connect">
+  </div>
+
+  <div class="nav-center" id="weather">Loading weather…</div>
+
+  <nav class="nav-right">
+    <a href="#">News</a>
+    <a href="#">Forum</a>
+    <a href="#">Events</a>
+    <a href="#">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <img src="hero-logo.png" class="hero-logo" alt="Hoopa Connect">
+  <h1>Community News for the Valley</h1>
+  <p>Local updates, announcements, and voices.</p>
+</section>
+
+<main>
+  <section class="news-section">
+    <h2>Latest News</h2>
+    <div id="news-feed" class="news-grid"></div>
+  </section>
+</main>
+
+<!-- ARTICLE MODAL -->
+<div id="article-modal" class="modal hidden">
+  <div class="modal-box">
+    <button class="close" onclick="closeArticle()">✕</button>
+
+    <img id="article-img" class="article-img">
+
+    <div class="article-meta">
+      <span id="article-category" class="category-tag"></span>
+      <span id="article-date" class="article-date"></span>
+    </div>
+
+    <h2 id="article-title" class="article-title"></h2>
+    <div id="article-body" class="article-body"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Powered by Fireriver Studios</p>
+  <p class="small">© 2026 Hoopa Valley Tribe</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
