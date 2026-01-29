@@ -117,10 +117,9 @@ document.addEventListener("auth:ready", (e) => {
 ------------------------------*/
 async function init() {
   await loadAuthModal();
+  closeAuthModal(); // Start with modal hidden
   await initAuth();
-
-  const { user, profile } = getUser();
-  updateUI(user, profile);
+  // updateUI will be called by auth:ready event
 }
 
 init();
