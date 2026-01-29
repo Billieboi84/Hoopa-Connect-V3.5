@@ -6,11 +6,14 @@
   <title>Hoopa-Connect</title>
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="components/auth-modal.css" />
+
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
+<!-- NAVBAR -->
 <header class="navbar">
   <div class="nav-left">
     <img src="logo-mark.png" class="logo" alt="Hoopa Connect">
@@ -19,24 +22,41 @@
   <div class="nav-center" id="weather">Loading weather…</div>
 
   <nav class="nav-right">
-    <a href="#">News</a>
-    <a href="#">Forum</a>
-    <a href="#">Events</a>
-    <a href="#">Login</a>
+    <a href="#" data-nav="news">News</a>
+    <a href="#" data-nav="forum">Forum</a>
+    <a href="#" data-nav="events">Events</a>
+
+    <!-- AUTH UI -->
+    <span id="username-display" class="username hidden"></span>
+    <a href="#" id="login-open-btn">Login</a>
+    <a href="#" id="logout-btn" class="hidden">Logout</a>
   </nav>
 </header>
 
+<!-- HERO -->
 <section class="hero">
   <img src="hero-logo.png" class="hero-logo" alt="Hoopa Connect">
-  <h1>Community News for the Valley</h1>
-  <p>Local updates, announcements, and voices.</p>
+
+  <h1 id="hero-title">Community News for the Valley</h1>
+
+  <p id="hero-subtitle">
+    Local updates, announcements, and voices.
+  </p>
+
+  <button id="hero-cta" class="hero-cta">
+    Join Hoopa-Connect
+  </button>
 </section>
 
+<!-- MAIN CONTENT -->
 <main>
   <section class="news-section">
     <h2>Latest News</h2>
     <div id="news-feed" class="news-grid"></div>
   </section>
+
+  <!-- FEATURE MOUNT (Marketplace, tools, etc later) -->
+  <section id="feature-root"></section>
 </main>
 
 <!-- ARTICLE MODAL -->
@@ -56,12 +76,16 @@
   </div>
 </div>
 
+<!-- AUTH MODAL ROOT -->
+<div id="auth-root"></div>
+
+<!-- FOOTER -->
 <footer>
   <p>Powered by Fireriver Studios</p>
   <p class="small">© 2026 Hoopa Valley Tribe</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<!-- APP SCRIPT -->
+<script type="module" src="app.js"></script>
 </body>
 </html>

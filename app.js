@@ -1,63 +1,126 @@
-const { createClient } = supabase;
+import {
+  initAuth,
+  signUp,
+  signIn,
+  signOut,
+  getUser
+} from "./js/auth.js";
 
-const supabaseClient = createClient(
-  'https://bibcrxsqovygwcbwwnql.supabase.co',
-  'sb_publishable_uBGrheLX4Yu6pwJ7Bvp2fg_YfXphAWG'
-);
+/* -----------------------------
+   AUTH MODAL LOADING
+------------------------------*/
+async function loadAuthModal() {
+  const res = await fetch("./components/auth-modal.html");
+  const html = await res.text();
+  document.getElementById("auth-root").innerHTML = html;
+}
 
-/* WEATHER */
-async function loadWeather() {
-  try {
-    const res = await fetch('https://api.weather.gov/gridpoints/EKA/94,93/forecast');
-    const data = await res.json();
-    const now = data.properties.periods[0];
-    document.getElementById('weather').innerText =
-      `Hoopa • ${now.temperature}°F • ${now.shortForecast}`;
-  } catch {
-    document.getElementById('weather').innerText = 'Hoopa • Weather unavailable';
+function openAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  if (modal) modal.classList.remove("auth-hidden");
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  if (modal) modal.classList.add("auth-hidden");
+}
+
+/* -----------------------------
+   UI STATE
+------------------------------*/
+function updateUI(user, profile) {
+  const loginBtn = document.getElementById("login-open-btn");
+  const logoutBtn = document.getElementById("logout-btn");
+  const usernameDisplay = document.getElementById("username-display");
+  const heroCTA = document.getElementById("hero-cta");
+
+  if (user && profile) {
+    // FORCE AUTHED STATE
+    loginBtn.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+
+    usernameDisplay.style.display = "inline-block";
+    usernameDisplay.textContent = `@${profile.username}`;
+
+    heroCTA.textContent = "Explore Community Tools";
+
+    // 🔑 CLOSE AUTH MODAL ON SUCCESS
+    closeAuthModal();
+  } else {
+    // FORCE LOGGED-OUT STATE
+    loginBtn.style.display = "inline-block";
+    logoutBtn.style.display = "none";
+
+    usernameDisplay.style.display = "none";
+    usernameDisplay.textContent = "";
+
+    heroCTA.textContent = "Join Hoopa-Connect";
   }
 }
 
-/* NEWS */
-async function loadNews() {
-  const feed = document.getElementById('news-feed');
+/* -----------------------------
+   CLICK HANDLERS
+------------------------------*/
+document.addEventListener("click", async (e) => {
+  // Open auth modal
+  if (
+    e.target.id === "login-open-btn" ||
+    e.target.id === "hero-cta"
+  ) {
+    const { user } = getUser();
+    if (!user) openAuthModal();
+  }
 
-  const { data } = await supabaseClient
-    .from('news')
-    .select('*')
-    .order('created_at', { ascending: false });
+  // SIGN UP
+  if (e.target.id === "signup-btn") {
+    try {
+      await signUp(
+        document.getElementById("auth-email").value.trim(),
+        document.getElementById("auth-password").value,
+        document.getElementById("auth-username").value.trim()
+      );
+      // modal will close via auth:ready
+    } catch (err) {
+      document.getElementById("auth-error").textContent = err.message;
+    }
+  }
 
-  feed.innerHTML = data.map(item => `
-    <div class="news-card">
-      <img src="${item.image_url}">
-      <div class="content">
-        <h3>${item.title}</h3>
-        <p>${item.excerpt || item.content.slice(0,120) + '...'}</p>
-        <span class="read-more" onclick='openArticle(${JSON.stringify(item)})'>
-          Read more →
-        </span>
-      </div>
-    </div>
-  `).join('');
+  // LOG IN
+  if (e.target.id === "login-btn") {
+    try {
+      await signIn(
+        document.getElementById("auth-email").value.trim(),
+        document.getElementById("auth-password").value
+      );
+      // modal will close via auth:ready
+    } catch (err) {
+      document.getElementById("auth-error").textContent = err.message;
+    }
+  }
+
+  // LOG OUT
+  if (e.target.id === "logout-btn") {
+    await signOut();
+  }
+});
+
+/* -----------------------------
+   AUTH EVENT (SOURCE OF TRUTH)
+------------------------------*/
+document.addEventListener("auth:ready", (e) => {
+  const { user, profile } = e.detail;
+  updateUI(user, profile);
+});
+
+/* -----------------------------
+   INIT
+------------------------------*/
+async function init() {
+  await loadAuthModal();
+  await initAuth();
+
+  const { user, profile } = getUser();
+  updateUI(user, profile);
 }
 
-/* ARTICLE */
-function openArticle(article) {
-  document.getElementById('article-img').src = article.image_url;
-  document.getElementById('article-title').innerText = article.title;
-  document.getElementById('article-body').innerText = article.content;
-  document.getElementById('article-category').innerText = article.category || 'News';
-  document.getElementById('article-date').innerText =
-    new Date(article.created_at).toLocaleDateString();
-
-  document.getElementById('article-modal').classList.remove('hidden');
-}
-
-function closeArticle() {
-  document.getElementById('article-modal').classList.add('hidden');
-}
-
-window.onload = () => {
-  loadWeather();
-  loadNews();
-};
+init();
